@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fitness Percentile Calculator | One Life Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --olc-red: #BC3737;
+            --olc-black: #101010;
+            --olc-charcoal: #201F1F;
+            --olc-offwhite: #EDECEC;
+            --olc-dark-red: #8a2828;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--olc-black);
+            color: var(--olc-offwhite);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+        
+        .logo {
+            color: var(--olc-red);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: #888;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .section {
+            background: var(--olc-charcoal);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .section-title {
+            color: var(--olc-red);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .input-group {
+            flex: 1;
+        }
+        
+        .input-group.full {
+            width: 100%;
+        }
+        
+        label {
+            display: block;
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--olc-black);
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: var(--olc-offwhite);
+            font-size: 16px;
+            font-family: inherit;
+            -webkit-appearance: none;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--olc-red);
+        }
+        
+        input::placeholder {
+            color: #555;
+        }
+        
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+        
+        .test-item {
+            margin-bottom: 16px;
+        }
+        
+        .test-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .test-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .test-unit {
+            font-size: 11px;
+            color: #666;
+        }
+        
+        .result-display {
+            display: none;
+            margin-top: 8px;
+            padding: 12px;
+            background: var(--olc-black);
+            border-radius: 8px;
+            border-left: 3px solid var(--olc-red);
+        }
+        
+        .result-display.show {
+            display: block;
+        }
+        
+        .percentile-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--olc-red);
+        }
+        
+        .percentile-label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .percentile-bar {
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .percentile-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--olc-dark-red), var(--olc-red));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        .rating {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-left: 12px;
+        }
+        
+        .rating.excellent { background: #166534; color: #86efac; }
+        .rating.good { background: #3f6212; color: #bef264; }
+        .rating.average { background: #854d0e; color: #fde047; }
+        .rating.below { background: #9a3412; color: #fdba74; }
+        .rating.poor { background: #7f1d1d; color: #fca5a5; }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--olc-red);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+            background: var(--olc-dark-red);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--olc-red);
+            color: var(--olc-red);
+            margin-top: 12px;
+        }
+        
+        .summary-section {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+        }
+        
+        .summary-section.show {
+            display: block;
+        }
+        
+        .overall-percentile {
+            font-size: 64px;
+            font-weight: 700;
+            color: var(--olc-red);
+            line-height: 1;
+        }
+        
+        .overall-label {
+            font-size: 14px;
+            color: #888;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .tests-completed {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .category-header {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--olc-offwhite);
+            margin-top: 24px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .category-header:first-child {
+            margin-top: 0;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #555;
+            font-size: 11px;
+        }
+        
+        .footer a {
+            color: var(--olc-red);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">ONE LIFE CLUB</div>
+            <div class="subtitle">Health Summit Fitness Assessment</div>
+        </div>
+        
+        <!-- Demographics -->
+        <div class="section">
+            <div class="section-title">Your Profile</div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Age</label>
+                    <select id="age" onchange="updateAllResults()">
+                        <option value="">Select</option>
+                        <option value="18-23">18-23</option>
+                        <option value="23-28">23-28</option>
+                        <option value="28-33">28-33</option>
+                        <option value="33-38">33-38</option>
+                        <option value="38-43">38-43</option>
+                        <option value="43-48">43-48</option>
+                        <option value="48-53">48-53</option>
+                        <option value="53-58">53-58</option>
+                        <option value="58+">58+</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Gender</label>
+                    <select id="gender" onchange="updateAllResults()">
+                        <option value="">Select</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group full">
+                <label>Body Weight (kg) — for relative strength</label>
+                <input type="number" id="bodyweight" placeholder="e.g. 80" onchange="updateAllResults()">
+            </div>
+        </div>
+        
+        <!-- Summary Card -->
+        <div class="section summary-section" id="summaryCard">
+            <div class="overall-percentile" id="overallPercentile">--</div>
+            <div class="overall-label">Overall Percentile</div>
+            <div class="tests-completed" id="testsCompleted">Enter your results below</div>
+        </div>
+        
+        <!-- Strength Tests -->
+        <div class="section">
+            <div class="section-title">Strength Tests</div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">Push-ups (till failure)</span>
+                    <span class="test-unit">reps</span>
+                </div>
+                <input type="number" id="pushups" placeholder="Number of reps" oninput="calculatePercentile('pushups')">
+                <div class="result-display" id="pushups-result"></div>
+            </div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">Chin-ups (till failure)</span>
+                    <span class="test-unit">reps</span>
+                </div>
+                <input type="number" id="chinups" placeholder="Number of reps" oninput="calculatePercentile('chinups')">
+                <div class="result-display" id="chinups-result"></div>
+            </div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">Bench Press (1RM)</span>
+                    <span class="test-unit">kg</span>
+                </div>
+                <input type="number" id="bench" placeholder="Max weight in kg" oninput="calculatePercentile('bench')">
+                <div class="result-display" id="bench-result"></div>
+            </div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">Squat (1RM)</span>
+                    <span class="test-unit">kg</span>
+                </div>
+                <input type="number" id="squat" placeholder="Max weight in kg" oninput="calculatePercentile('squat')">
+                <div class="result-display" id="squat-result"></div>
+            </div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">Grip Strength</span>
+                    <span class="test-unit">kg</span>
+                </div>
+                <input type="number" id="grip" placeholder="Dynamometer reading in kg" oninput="calculatePercentile('grip')">
+                <div class="result-display" id="grip-result"></div>
+            </div>
+        </div>
+        
+        <!-- Endurance Tests -->
+        <div class="section">
+            <div class="section-title">Endurance Tests</div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">Plank Hold</span>
+                    <span class="test-unit">seconds</span>
+                </div>
+                <input type="number" id="plank" placeholder="Time in seconds" oninput="calculatePercentile('plank')">
+                <div class="result-display" id="plank-result"></div>
+            </div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">Wall Sit</span>
+                    <span class="test-unit">seconds</span>
+                </div>
+                <input type="number" id="wallsit" placeholder="Time in seconds" oninput="calculatePercentile('wallsit')">
+                <div class="result-display" id="wallsit-result"></div>
+            </div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">Beep Test</span>
+                    <span class="test-unit">level.shuttle</span>
+                </div>
+                <input type="text" id="beeptest" placeholder="e.g. 8.5" oninput="calculatePercentile('beeptest')">
+                <div class="result-display" id="beeptest-result"></div>
+            </div>
+        </div>
+        
+        <!-- Cardio Tests -->
+        <div class="section">
+            <div class="section-title">Cardio Performance</div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">5K Run Time</span>
+                    <span class="test-unit">mm:ss</span>
+                </div>
+                <input type="text" id="run5k" placeholder="e.g. 25:30" oninput="calculatePercentile('run5k')">
+                <div class="result-display" id="run5k-result"></div>
+            </div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">100m Sprint</span>
+                    <span class="test-unit">seconds</span>
+                </div>
+                <input type="number" step="0.01" id="sprint100" placeholder="e.g. 12.5" oninput="calculatePercentile('sprint100')">
+                <div class="result-display" id="sprint100-result"></div>
+            </div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">VO2 Max</span>
+                    <span class="test-unit">ml/kg/min</span>
+                </div>
+                <input type="number" step="0.1" id="vo2max" placeholder="e.g. 45.0" oninput="calculatePercentile('vo2max')">
+                <div class="result-display" id="vo2max-result"></div>
+            </div>
+        </div>
+        
+        <!-- Recovery Metrics -->
+        <div class="section">
+            <div class="section-title">Recovery & Health Markers</div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">Resting Heart Rate</span>
+                    <span class="test-unit">bpm</span>
+                </div>
+                <input type="number" id="rhr" placeholder="e.g. 60" oninput="calculatePercentile('rhr')">
+                <div class="result-display" id="rhr-result"></div>
+            </div>
+            
+            <div class="test-item">
+                <div class="test-header">
+                    <span class="test-name">HRV (RMSSD)</span>
+                    <span class="test-unit">ms</span>
+                </div>
+                <input type="number" id="hrv" placeholder="e.g. 45" oninput="calculatePercentile('hrv')">
+                <div class="result-display" id="hrv-result"></div>
+            </div>
+        </div>
+        
+        <button class="btn btn-secondary" onclick="clearAll()">Clear All Results</button>
+        
+        <div class="footer">
+            <p>Data based on population fitness norms</p>
+            <p style="margin-top: 8px;"><a href="https://onelife.club">onelife.club</a></p>
+        </div>
+    </div>
+    
+    <script>
+        // Percentile data by test, gender, and age group
+        // Format: { percentile: value } - linear interpolation between points
+        // Values represent the score needed to achieve that percentile
+        
+        const percentileData = {
+            // Push-ups till failure (reps) - higher is better
+            pushups: {
+                male: {
+                    '18-23': { 5: 10, 25: 22, 50: 35, 75: 47, 95: 62 },
+                    '23-28': { 5: 10, 25: 21, 50: 33, 75: 44, 95: 58 },
+                    '28-33': { 5: 8, 25: 18, 50: 29, 75: 40, 95: 52 },
+                    '33-38': { 5: 6, 25: 15, 50: 25, 75: 35, 95: 47 },
+                    '38-43': { 5: 5, 25: 13, 50: 22, 75: 31, 95: 42 },
+                    '43-48': { 5: 4, 25: 11, 50: 19, 75: 27, 95: 37 },
+                    '48-53': { 5: 3, 25: 9, 50: 16, 75: 24, 95: 33 },
+                    '53-58': { 5: 2, 25: 7, 50: 13, 75: 20, 95: 28 },
+                    '58+': { 5: 1, 25: 5, 50: 10, 75: 16, 95: 23 }
+                },
+                female: {
+                    '18-23': { 5: 3, 25: 12, 50: 20, 75: 30, 95: 42 },
+                    '23-28': { 5: 3, 25: 11, 50: 18, 75: 27, 95: 38 },
+                    '28-33': { 5: 2, 25: 9, 50: 15, 75: 23, 95: 33 },
+                    '33-38': { 5: 2, 25: 7, 50: 13, 75: 20, 95: 29 },
+                    '38-43': { 5: 1, 25: 6, 50: 11, 75: 17, 95: 25 },
+                    '43-48': { 5: 1, 25: 5, 50: 9, 75: 14, 95: 22 },
+                    '48-53': { 5: 1, 25: 4, 50: 7, 75: 12, 95: 19 },
+                    '53-58': { 5: 0, 25: 3, 50: 6, 75: 10, 95: 16 },
+                    '58+': { 5: 0, 25: 2, 50: 4, 75: 8, 95: 13 }
+                }
+            },
+            
+            // Chin-ups till failure (reps) - higher is better
+            chinups: {
+                male: {
+                    '18-23': { 5: 1, 25: 5, 50: 10, 75: 15, 95: 22 },
+                    '23-28': { 5: 1, 25: 5, 50: 9, 75: 14, 95: 20 },
+                    '28-33': { 5: 1, 25: 4, 50: 8, 75: 12, 95: 18 },
+                    '33-38': { 5: 0, 25: 3, 50: 7, 75: 11, 95: 16 },
+                    '38-43': { 5: 0, 25: 2, 50: 5, 75: 9, 95: 14 },
+                    '43-48': { 5: 0, 25: 2, 50: 4, 75: 7, 95: 12 },
+                    '48-53': { 5: 0, 25: 1, 50: 3, 75: 6, 95: 10 },
+                    '53-58': { 5: 0, 25: 1, 50: 2, 75: 5, 95: 8 },
+                    '58+': { 5: 0, 25: 0, 50: 1, 75: 3, 95: 6 }
+                },
+                female: {
+                    '18-23': { 5: 0, 25: 0, 50: 2, 75: 5, 95: 10 },
+                    '23-28': { 5: 0, 25: 0, 50: 2, 75: 4, 95: 9 },
+                    '28-33': { 5: 0, 25: 0, 50: 1, 75: 3, 95: 7 },
+                    '33-38': { 5: 0, 25: 0, 50: 1, 75: 3, 95: 6 },
+                    '38-43': { 5: 0, 25: 0, 50: 1, 75: 2, 95: 5 },
+                    '43-48': { 5: 0, 25: 0, 50: 0, 75: 2, 95: 4 },
+                    '48-53': { 5: 0, 25: 0, 50: 0, 75: 1, 95: 3 },
+                    '53-58': { 5: 0, 25: 0, 50: 0, 75: 1, 95: 2 },
+                    '58+': { 5: 0, 25: 0, 50: 0, 75: 0, 95: 1 }
+                }
+            },
+            
+            // Bench Press 1RM (relative to bodyweight) - higher is better
+            bench: {
+                male: {
+                    '18-23': { 5: 0.5, 25: 0.8, 50: 1.0, 75: 1.25, 95: 1.6 },
+                    '23-28': { 5: 0.5, 25: 0.85, 50: 1.1, 75: 1.35, 95: 1.7 },
+                    '28-33': { 5: 0.5, 25: 0.8, 50: 1.05, 75: 1.3, 95: 1.65 },
+                    '33-38': { 5: 0.45, 25: 0.75, 50: 1.0, 75: 1.25, 95: 1.55 },
+                    '38-43': { 5: 0.4, 25: 0.7, 50: 0.95, 75: 1.2, 95: 1.45 },
+                    '43-48': { 5: 0.4, 25: 0.65, 50: 0.9, 75: 1.1, 95: 1.35 },
+                    '48-53': { 5: 0.35, 25: 0.6, 50: 0.8, 75: 1.0, 95: 1.25 },
+                    '53-58': { 5: 0.3, 25: 0.55, 50: 0.75, 75: 0.95, 95: 1.15 },
+                    '58+': { 5: 0.25, 25: 0.5, 50: 0.7, 75: 0.85, 95: 1.05 }
+                },
+                female: {
+                    '18-23': { 5: 0.25, 25: 0.4, 50: 0.55, 75: 0.75, 95: 1.0 },
+                    '23-28': { 5: 0.25, 25: 0.45, 50: 0.6, 75: 0.8, 95: 1.05 },
+                    '28-33': { 5: 0.25, 25: 0.4, 50: 0.55, 75: 0.75, 95: 1.0 },
+                    '33-38': { 5: 0.2, 25: 0.35, 50: 0.5, 75: 0.7, 95: 0.9 },
+                    '38-43': { 5: 0.2, 25: 0.35, 50: 0.5, 75: 0.65, 95: 0.85 },
+                    '43-48': { 5: 0.2, 25: 0.3, 50: 0.45, 75: 0.6, 95: 0.8 },
+                    '48-53': { 5: 0.15, 25: 0.3, 50: 0.4, 75: 0.55, 95: 0.75 },
+                    '53-58': { 5: 0.15, 25: 0.25, 50: 0.35, 75: 0.5, 95: 0.7 },
+                    '58+': { 5: 0.1, 25: 0.2, 50: 0.3, 75: 0.45, 95: 0.6 }
+                }
+            },
+            
+            // Squat 1RM (relative to bodyweight) - higher is better
+            squat: {
+                male: {
+                    '18-23': { 5: 0.7, 25: 1.0, 50: 1.4, 75: 1.75, 95: 2.2 },
+                    '23-28': { 5: 0.75, 25: 1.1, 50: 1.5, 75: 1.85, 95: 2.3 },
+                    '28-33': { 5: 0.7, 25: 1.05, 50: 1.45, 75: 1.8, 95: 2.2 },
+                    '33-38': { 5: 0.65, 25: 1.0, 50: 1.35, 75: 1.7, 95: 2.1 },
+                    '38-43': { 5: 0.6, 25: 0.9, 50: 1.25, 75: 1.55, 95: 1.95 },
+                    '43-48': { 5: 0.55, 25: 0.85, 50: 1.15, 75: 1.45, 95: 1.8 },
+                    '48-53': { 5: 0.5, 25: 0.75, 50: 1.05, 75: 1.3, 95: 1.65 },
+                    '53-58': { 5: 0.45, 25: 0.7, 50: 0.95, 75: 1.2, 95: 1.5 },
+                    '58+': { 5: 0.4, 25: 0.6, 50: 0.85, 75: 1.05, 95: 1.35 }
+                },
+                female: {
+                    '18-23': { 5: 0.4, 25: 0.65, 50: 0.9, 75: 1.2, 95: 1.6 },
+                    '23-28': { 5: 0.45, 25: 0.7, 50: 1.0, 75: 1.3, 95: 1.7 },
+                    '28-33': { 5: 0.4, 25: 0.65, 50: 0.95, 75: 1.25, 95: 1.6 },
+                    '33-38': { 5: 0.4, 25: 0.6, 50: 0.85, 75: 1.15, 95: 1.5 },
+                    '38-43': { 5: 0.35, 25: 0.55, 50: 0.8, 75: 1.05, 95: 1.4 },
+                    '43-48': { 5: 0.35, 25: 0.5, 50: 0.75, 75: 1.0, 95: 1.3 },
+                    '48-53': { 5: 0.3, 25: 0.45, 50: 0.65, 75: 0.9, 95: 1.2 },
+                    '53-58': { 5: 0.25, 25: 0.4, 50: 0.6, 75: 0.8, 95: 1.05 },
+                    '58+': { 5: 0.2, 25: 0.35, 50: 0.5, 75: 0.7, 95: 0.95 }
+                }
+            },
+            
+            // Grip Strength (kg) - higher is better
+            grip: {
+                male: {
+                    '18-23': { 5: 35, 25: 45, 50: 52, 75: 60, 95: 72 },
+                    '23-28': { 5: 38, 25: 48, 50: 55, 75: 63, 95: 75 },
+                    '28-33': { 5: 38, 25: 48, 50: 55, 75: 64, 95: 76 },
+                    '33-38': { 5: 36, 25: 46, 50: 54, 75: 62, 95: 74 },
+                    '38-43': { 5: 34, 25: 44, 50: 52, 75: 60, 95: 70 },
+                    '43-48': { 5: 32, 25: 42, 50: 50, 75: 57, 95: 67 },
+                    '48-53': { 5: 30, 25: 40, 50: 47, 75: 54, 95: 64 },
+                    '53-58': { 5: 28, 25: 37, 50: 44, 75: 51, 95: 60 },
+                    '58+': { 5: 24, 25: 33, 50: 40, 75: 47, 95: 55 }
+                },
+                female: {
+                    '18-23': { 5: 20, 25: 26, 50: 31, 75: 36, 95: 44 },
+                    '23-28': { 5: 22, 25: 28, 50: 33, 75: 38, 95: 46 },
+                    '28-33': { 5: 22, 25: 28, 50: 34, 75: 39, 95: 46 },
+                    '33-38': { 5: 21, 25: 27, 50: 33, 75: 38, 95: 45 },
+                    '38-43': { 5: 20, 25: 26, 50: 32, 75: 37, 95: 44 },
+                    '43-48': { 5: 19, 25: 25, 50: 30, 75: 35, 95: 42 },
+                    '48-53': { 5: 18, 25: 24, 50: 29, 75: 34, 95: 40 },
+                    '53-58': { 5: 17, 25: 22, 50: 27, 75: 32, 95: 38 },
+                    '58+': { 5: 15, 25: 20, 50: 24, 75: 29, 95: 35 }
+                }
+            },
+            
+            // Plank hold (seconds) - higher is better
+            plank: {
+                male: {
+                    '18-23': { 5: 30, 25: 60, 50: 90, 75: 150, 95: 240 },
+                    '23-28': { 5: 30, 25: 60, 50: 95, 75: 155, 95: 250 },
+                    '28-33': { 5: 30, 25: 55, 50: 90, 75: 145, 95: 230 },
+                    '33-38': { 5: 25, 25: 50, 50: 80, 75: 130, 95: 210 },
+                    '38-43': { 5: 25, 25: 45, 50: 75, 75: 120, 95: 190 },
+                    '43-48': { 5: 20, 25: 40, 50: 65, 75: 105, 95: 170 },
+                    '48-53': { 5: 20, 25: 35, 50: 60, 75: 95, 95: 150 },
+                    '53-58': { 5: 15, 25: 30, 50: 50, 75: 85, 95: 130 },
+                    '58+': { 5: 15, 25: 25, 50: 45, 75: 75, 95: 115 }
+                },
+                female: {
+                    '18-23': { 5: 25, 25: 45, 50: 75, 75: 120, 95: 200 },
+                    '23-28': { 5: 25, 25: 50, 50: 80, 75: 125, 95: 210 },
+                    '28-33': { 5: 25, 25: 45, 50: 75, 75: 115, 95: 190 },
+                    '33-38': { 5: 20, 25: 40, 50: 65, 75: 105, 95: 170 },
+                    '38-43': { 5: 20, 25: 35, 50: 60, 75: 95, 95: 155 },
+                    '43-48': { 5: 15, 25: 30, 50: 55, 75: 85, 95: 140 },
+                    '48-53': { 5: 15, 25: 28, 50: 50, 75: 80, 95: 125 },
+                    '53-58': { 5: 12, 25: 25, 50: 45, 75: 70, 95: 110 },
+                    '58+': { 5: 10, 25: 22, 50: 38, 75: 60, 95: 95 }
+                }
+            },
+            
+            // Wall sit (seconds) - higher is better
+            wallsit: {
+                male: {
+                    '18-23': { 5: 30, 25: 55, 50: 80, 75: 115, 95: 180 },
+                    '23-28': { 5: 30, 25: 55, 50: 85, 75: 120, 95: 185 },
+                    '28-33': { 5: 28, 25: 50, 50: 78, 75: 110, 95: 170 },
+                    '33-38': { 5: 25, 25: 45, 50: 70, 75: 100, 95: 155 },
+                    '38-43': { 5: 22, 25: 42, 50: 65, 75: 92, 95: 140 },
+                    '43-48': { 5: 20, 25: 38, 50: 58, 75: 82, 95: 125 },
+                    '48-53': { 5: 18, 25: 34, 50: 52, 75: 75, 95: 115 },
+                    '53-58': { 5: 15, 25: 30, 50: 46, 75: 68, 95: 105 },
+                    '58+': { 5: 12, 25: 26, 50: 40, 75: 60, 95: 92 }
+                },
+                female: {
+                    '18-23': { 5: 28, 25: 50, 50: 75, 75: 105, 95: 165 },
+                    '23-28': { 5: 28, 25: 52, 50: 78, 75: 110, 95: 170 },
+                    '28-33': { 5: 26, 25: 48, 50: 72, 75: 102, 95: 158 },
+                    '33-38': { 5: 23, 25: 43, 50: 65, 75: 93, 95: 145 },
+                    '38-43': { 5: 20, 25: 40, 50: 60, 75: 85, 95: 132 },
+                    '43-48': { 5: 18, 25: 35, 50: 54, 75: 78, 95: 120 },
+                    '48-53': { 5: 16, 25: 32, 50: 50, 75: 72, 95: 110 },
+                    '53-58': { 5: 14, 25: 28, 50: 44, 75: 65, 95: 100 },
+                    '58+': { 5: 12, 25: 24, 50: 38, 75: 56, 95: 88 }
+                }
+            },
+            
+            // Beep test (level.shuttle as decimal) - higher is better
+            beeptest: {
+                male: {
+                    '18-23': { 5: 5.0, 25: 7.5, 50: 9.5, 75: 11.5, 95: 13.5 },
+                    '23-28': { 5: 5.0, 25: 7.5, 50: 9.5, 75: 11.5, 95: 13.5 },
+                    '28-33': { 5: 4.5, 25: 7.0, 50: 9.0, 75: 11.0, 95: 13.0 },
+                    '33-38': { 5: 4.0, 25: 6.5, 50: 8.5, 75: 10.5, 95: 12.5 },
+                    '38-43': { 5: 4.0, 25: 6.0, 50: 8.0, 75: 10.0, 95: 12.0 },
+                    '43-48': { 5: 3.5, 25: 5.5, 50: 7.5, 75: 9.5, 95: 11.5 },
+                    '48-53': { 5: 3.0, 25: 5.0, 50: 7.0, 75: 9.0, 95: 11.0 },
+                    '53-58': { 5: 3.0, 25: 4.5, 50: 6.5, 75: 8.5, 95: 10.5 },
+                    '58+': { 5: 2.5, 25: 4.0, 50: 6.0, 75: 8.0, 95: 10.0 }
+                },
+                female: {
+                    '18-23': { 5: 3.5, 25: 5.5, 50: 7.5, 75: 9.5, 95: 11.5 },
+                    '23-28': { 5: 3.5, 25: 5.5, 50: 7.5, 75: 9.5, 95: 11.5 },
+                    '28-33': { 5: 3.0, 25: 5.0, 50: 7.0, 75: 9.0, 95: 11.0 },
+                    '33-38': { 5: 3.0, 25: 4.5, 50: 6.5, 75: 8.5, 95: 10.5 },
+                    '38-43': { 5: 2.5, 25: 4.0, 50: 6.0, 75: 8.0, 95: 10.0 },
+                    '43-48': { 5: 2.5, 25: 4.0, 50: 5.5, 75: 7.5, 95: 9.5 },
+                    '48-53': { 5: 2.0, 25: 3.5, 50: 5.0, 75: 7.0, 95: 9.0 },
+                    '53-58': { 5: 2.0, 25: 3.0, 50: 4.5, 75: 6.5, 95: 8.5 },
+                    '58+': { 5: 1.5, 25: 2.5, 50: 4.0, 75: 6.0, 95: 8.0 }
+                }
+            },
+            
+            // 5K run time (seconds) - LOWER is better
+            run5k: {
+                male: {
+                    '18-23': { 95: 1020, 75: 1260, 50: 1500, 25: 1800, 5: 2100 },
+                    '23-28': { 95: 1020, 75: 1260, 50: 1500, 25: 1800, 5: 2100 },
+                    '28-33': { 95: 1080, 75: 1320, 50: 1560, 25: 1860, 5: 2160 },
+                    '33-38': { 95: 1140, 75: 1380, 50: 1620, 25: 1920, 5: 2220 },
+                    '38-43': { 95: 1200, 75: 1440, 50: 1680, 25: 1980, 5: 2280 },
+                    '43-48': { 95: 1260, 75: 1500, 50: 1740, 25: 2040, 5: 2400 },
+                    '48-53': { 95: 1320, 75: 1560, 50: 1800, 25: 2160, 5: 2520 },
+                    '53-58': { 95: 1380, 75: 1620, 50: 1920, 25: 2280, 5: 2640 },
+                    '58+': { 95: 1440, 75: 1740, 50: 2040, 25: 2400, 5: 2760 }
+                },
+                female: {
+                    '18-23': { 95: 1200, 75: 1500, 50: 1800, 25: 2100, 5: 2400 },
+                    '23-28': { 95: 1200, 75: 1500, 50: 1800, 25: 2100, 5: 2400 },
+                    '28-33': { 95: 1260, 75: 1560, 50: 1860, 25: 2160, 5: 2460 },
+                    '33-38': { 95: 1320, 75: 1620, 50: 1920, 25: 2220, 5: 2520 },
+                    '38-43': { 95: 1380, 75: 1680, 50: 1980, 25: 2280, 5: 2580 },
+                    '43-48': { 95: 1440, 75: 1740, 50: 2040, 25: 2340, 5: 2700 },
+                    '48-53': { 95: 1500, 75: 1800, 50: 2100, 25: 2460, 5: 2820 },
+                    '53-58': { 95: 1560, 75: 1860, 50: 2220, 25: 2580, 5: 2940 },
+                    '58+': { 95: 1620, 75: 1980, 50: 2340, 25: 2700, 5: 3060 }
+                },
+                inverted: true
+            },
+            
+            // 100m sprint (seconds) - LOWER is better
+            sprint100: {
+                male: {
+                    '18-23': { 95: 11.0, 75: 12.5, 50: 14.0, 25: 16.0, 5: 18.5 },
+                    '23-28': { 95: 11.2, 75: 12.7, 50: 14.2, 25: 16.2, 5: 18.7 },
+                    '28-33': { 95: 11.5, 75: 13.0, 50: 14.5, 25: 16.5, 5: 19.0 },
+                    '33-38': { 95: 11.8, 75: 13.3, 50: 15.0, 25: 17.0, 5: 19.5 },
+                    '38-43': { 95: 12.2, 75: 13.8, 50: 15.5, 25: 17.5, 5: 20.0 },
+                    '43-48': { 95: 12.6, 75: 14.3, 50: 16.0, 25: 18.2, 5: 21.0 },
+                    '48-53': { 95: 13.0, 75: 14.8, 50: 16.8, 25: 19.0, 5: 22.0 },
+                    '53-58': { 95: 13.5, 75: 15.5, 50: 17.5, 25: 20.0, 5: 23.0 },
+                    '58+': { 95: 14.0, 75: 16.2, 50: 18.5, 25: 21.0, 5: 24.5 }
+                },
+                female: {
+                    '18-23': { 95: 12.5, 75: 14.0, 50: 16.0, 25: 18.5, 5: 21.5 },
+                    '23-28': { 95: 12.7, 75: 14.2, 50: 16.2, 25: 18.7, 5: 21.7 },
+                    '28-33': { 95: 13.0, 75: 14.5, 50: 16.5, 25: 19.0, 5: 22.0 },
+                    '33-38': { 95: 13.3, 75: 15.0, 50: 17.0, 25: 19.5, 5: 22.5 },
+                    '38-43': { 95: 13.8, 75: 15.5, 50: 17.5, 25: 20.2, 5: 23.5 },
+                    '43-48': { 95: 14.3, 75: 16.0, 50: 18.2, 25: 21.0, 5: 24.5 },
+                    '48-53': { 95: 14.8, 75: 16.8, 50: 19.0, 25: 22.0, 5: 25.5 },
+                    '53-58': { 95: 15.5, 75: 17.5, 50: 20.0, 25: 23.0, 5: 27.0 },
+                    '58+': { 95: 16.2, 75: 18.5, 50: 21.0, 25: 24.5, 5: 28.5 }
+                },
+                inverted: true
+            },
+            
+            // VO2 Max (ml/kg/min) - higher is better
+            vo2max: {
+                male: {
+                    '18-23': { 5: 35, 25: 42, 50: 50, 75: 58, 95: 68 },
+                    '23-28': { 5: 34, 25: 41, 50: 49, 75: 56, 95: 66 },
+                    '28-33': { 5: 32, 25: 39, 50: 46, 75: 54, 95: 63 },
+                    '33-38': { 5: 30, 25: 37, 50: 44, 75: 51, 95: 60 },
+                    '38-43': { 5: 28, 25: 35, 50: 42, 75: 49, 95: 57 },
+                    '43-48': { 5: 26, 25: 33, 50: 40, 75: 46, 95: 54 },
+                    '48-53': { 5: 24, 25: 31, 50: 37, 75: 44, 95: 51 },
+                    '53-58': { 5: 22, 25: 28, 50: 35, 75: 41, 95: 48 },
+                    '58+': { 5: 20, 25: 26, 50: 32, 75: 38, 95: 45 }
+                },
+                female: {
+                    '18-23': { 5: 28, 25: 35, 50: 42, 75: 50, 95: 60 },
+                    '23-28': { 5: 27, 25: 34, 50: 41, 75: 48, 95: 58 },
+                    '28-33': { 5: 26, 25: 32, 50: 39, 75: 46, 95: 55 },
+                    '33-38': { 5: 24, 25: 30, 50: 36, 75: 43, 95: 52 },
+                    '38-43': { 5: 22, 25: 28, 50: 34, 75: 41, 95: 49 },
+                    '43-48': { 5: 21, 25: 26, 50: 32, 75: 38, 95: 46 },
+                    '48-53': { 5: 19, 25: 24, 50: 30, 75: 36, 95: 43 },
+                    '53-58': { 5: 18, 25: 23, 50: 28, 75: 34, 95: 40 },
+                    '58+': { 5: 16, 25: 21, 50: 26, 75: 31, 95: 37 }
+                }
+            },
+            
+            // Resting Heart Rate (bpm) - LOWER is better
+            rhr: {
+                male: {
+                    '18-23': { 95: 49, 75: 55, 50: 62, 25: 70, 5: 82 },
+                    '23-28': { 95: 49, 75: 55, 50: 62, 25: 70, 5: 82 },
+                    '28-33': { 95: 50, 75: 56, 50: 63, 25: 71, 5: 83 },
+                    '33-38': { 95: 50, 75: 57, 50: 64, 25: 72, 5: 84 },
+                    '38-43': { 95: 51, 75: 57, 50: 65, 25: 73, 5: 85 },
+                    '43-48': { 95: 51, 75: 58, 50: 66, 25: 74, 5: 86 },
+                    '48-53': { 95: 52, 75: 59, 50: 67, 25: 75, 5: 87 },
+                    '53-58': { 95: 53, 75: 60, 50: 68, 25: 76, 5: 88 },
+                    '58+': { 95: 54, 75: 61, 50: 69, 25: 77, 5: 90 }
+                },
+                female: {
+                    '18-23': { 95: 54, 75: 60, 50: 67, 25: 75, 5: 85 },
+                    '23-28': { 95: 54, 75: 60, 50: 67, 25: 75, 5: 85 },
+                    '28-33': { 95: 54, 75: 61, 50: 68, 25: 76, 5: 86 },
+                    '33-38': { 95: 55, 75: 62, 50: 69, 25: 77, 5: 87 },
+                    '38-43': { 95: 55, 75: 62, 50: 70, 25: 78, 5: 88 },
+                    '43-48': { 95: 56, 75: 63, 50: 71, 25: 79, 5: 89 },
+                    '48-53': { 95: 57, 75: 64, 50: 72, 25: 80, 5: 90 },
+                    '53-58': { 95: 57, 75: 65, 50: 73, 25: 81, 5: 91 },
+                    '58+': { 95: 58, 75: 66, 50: 74, 25: 82, 5: 92 }
+                },
+                inverted: true
+            },
+            
+            // HRV RMSSD (ms) - higher is better
+            hrv: {
+                male: {
+                    '18-23': { 5: 25, 25: 45, 50: 65, 75: 90, 95: 130 },
+                    '23-28': { 5: 23, 25: 42, 50: 60, 75: 85, 95: 120 },
+                    '28-33': { 5: 20, 25: 38, 50: 55, 75: 78, 95: 110 },
+                    '33-38': { 5: 18, 25: 34, 50: 50, 75: 70, 95: 100 },
+                    '38-43': { 5: 16, 25: 30, 50: 45, 75: 64, 95: 90 },
+                    '43-48': { 5: 14, 25: 27, 50: 40, 75: 58, 95: 82 },
+                    '48-53': { 5: 12, 25: 24, 50: 36, 75: 52, 95: 75 },
+                    '53-58': { 5: 10, 25: 21, 50: 32, 75: 46, 95: 68 },
+                    '58+': { 5: 8, 25: 18, 50: 28, 75: 42, 95: 60 }
+                },
+                female: {
+                    '18-23': { 5: 22, 25: 40, 50: 58, 75: 82, 95: 120 },
+                    '23-28': { 5: 20, 25: 38, 50: 55, 75: 78, 95: 112 },
+                    '28-33': { 5: 18, 25: 35, 50: 50, 75: 72, 95: 102 },
+                    '33-38': { 5: 16, 25: 31, 50: 45, 75: 65, 95: 92 },
+                    '38-43': { 5: 14, 25: 28, 50: 41, 75: 58, 95: 84 },
+                    '43-48': { 5: 12, 25: 25, 50: 37, 75: 53, 95: 76 },
+                    '48-53': { 5: 11, 25: 22, 50: 33, 75: 48, 95: 70 },
+                    '53-58': { 5: 9, 25: 19, 50: 30, 75: 44, 95: 64 },
+                    '58+': { 5: 8, 25: 17, 50: 26, 75: 40, 95: 58 }
+                }
+            }
+        };
+        
+        let results = {};
+        
+        function getPercentile(testName, value, age, gender) {
+            const testData = percentileData[testName];
+            if (!testData || !testData[gender] || !testData[gender][age]) return null;
+            
+            const norms = testData[gender][age];
+            const isInverted = testData.inverted;
+            
+            const percentiles = [5, 25, 50, 75, 95];
+            
+            if (isInverted) {
+                // Lower is better
+                if (value <= norms[95]) return 95;
+                if (value >= norms[5]) return 5;
+                
+                for (let i = 0; i < percentiles.length - 1; i++) {
+                    const highP = percentiles[percentiles.length - 1 - i];
+                    const lowP = percentiles[percentiles.length - 2 - i];
+                    if (value <= norms[lowP] && value >= norms[highP]) {
+                        const range = norms[lowP] - norms[highP];
+                        const position = (norms[lowP] - value) / range;
+                        return Math.round(lowP + position * (highP - lowP));
+                    }
+                }
+            } else {
+                // Higher is better
+                if (value >= norms[95]) return 95;
+                if (value <= norms[5]) return 5;
+                
+                for (let i = 0; i < percentiles.length - 1; i++) {
+                    const lowP = percentiles[i];
+                    const highP = percentiles[i + 1];
+                    if (value >= norms[lowP] && value <= norms[highP]) {
+                        const range = norms[highP] - norms[lowP];
+                        const position = (value - norms[lowP]) / range;
+                        return Math.round(lowP + position * (highP - lowP));
+                    }
+                }
+            }
+            
+            return 50;
+        }
+        
+        function getRating(percentile) {
+            if (percentile >= 80) return { text: 'Excellent', class: 'excellent' };
+            if (percentile >= 60) return { text: 'Good', class: 'good' };
+            if (percentile >= 40) return { text: 'Average', class: 'average' };
+            if (percentile >= 20) return { text: 'Below Avg', class: 'below' };
+            return { text: 'Needs Work', class: 'poor' };
+        }
+        
+        function parseTimeToSeconds(timeStr) {
+            if (!timeStr) return null;
+            const parts = timeStr.split(':');
+            if (parts.length === 2) {
+                return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+            }
+            return parseFloat(timeStr);
+        }
+        
+        function calculatePercentile(testName) {
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            
+            if (!age || !gender) {
+                document.getElementById(testName + '-result').classList.remove('show');
+                return;
+            }
+            
+            let value = document.getElementById(testName).value;
+            if (!value) {
+                document.getElementById(testName + '-result').classList.remove('show');
+                delete results[testName];
+                updateSummary();
+                return;
+            }
+            
+            // Special handling for different input types
+            if (testName === 'run5k') {
+                value = parseTimeToSeconds(value);
+            } else if (testName === 'bench' || testName === 'squat') {
+                const bodyweight = parseFloat(document.getElementById('bodyweight').value);
+                if (!bodyweight) {
+                    document.getElementById(testName + '-result').innerHTML = '<div style="color:#888;font-size:13px;">Enter bodyweight to calculate relative strength</div>';
+                    document.getElementById(testName + '-result').classList.add('show');
+                    return;
+                }
+                value = parseFloat(value) / bodyweight;
+            } else if (testName === 'beeptest') {
+                value = parseFloat(value.replace('.', '.'));
+            } else {
+                value = parseFloat(value);
+            }
+            
+            const percentile = getPercentile(testName, value, age, gender);
+            if (percentile === null) return;
+            
+            const rating = getRating(percentile);
+            results[testName] = percentile;
+            
+            const resultDiv = document.getElementById(testName + '-result');
+            resultDiv.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div>
+                        <div class="percentile-value">${percentile}th</div>
+                        <div class="percentile-label">percentile for your age & gender</div>
+                    </div>
+                    <span class="rating ${rating.class}">${rating.text}</span>
+                </div>
+                <div class="percentile-bar">
+                    <div class="percentile-fill" style="width:${percentile}%"></div>
+                </div>
+            `;
+            resultDiv.classList.add('show');
+            
+            updateSummary();
+        }
+        
+        function updateAllResults() {
+            const tests = ['pushups', 'chinups', 'bench', 'squat', 'grip', 'plank', 'wallsit', 'beeptest', 'run5k', 'sprint100', 'vo2max', 'rhr', 'hrv'];
+            tests.forEach(test => {
+                if (document.getElementById(test).value) {
+                    calculatePercentile(test);
+                }
+            });
+        }
+        
+        function updateSummary() {
+            const summaryCard = document.getElementById('summaryCard');
+            const testCount = Object.keys(results).length;
+            
+            if (testCount === 0) {
+                summaryCard.classList.remove('show');
+                return;
+            }
+            
+            summaryCard.classList.add('show');
+            
+            const avg = Math.round(Object.values(results).reduce((a, b) => a + b, 0) / testCount);
+            document.getElementById('overallPercentile').textContent = avg + 'th';
+            document.getElementById('testsCompleted').textContent = testCount + ' test' + (testCount !== 1 ? 's' : '') + ' completed';
+        }
+        
+        function clearAll() {
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                if (input.tagName === 'SELECT') {
+                    input.selectedIndex = 0;
+                } else {
+                    input.value = '';
+                }
+            });
+            
+            const resultDivs = document.querySelectorAll('.result-display');
+            resultDivs.forEach(div => div.classList.remove('show'));
+            
+            results = {};
+            document.getElementById('summaryCard').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
